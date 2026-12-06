@@ -1,0 +1,1979 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>دفتر الدلفري — حاسبة طلبات السائقين</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="دفتر الدلفري" />
+  <meta name="theme-color" content="#0f766e" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #0f766e;
+      --primary-hover: #0d9488;
+      --primary-light: #ccfbf1;
+      --primary-soft: #f0fdfa;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Tajawal', 'Cairo', 'Segoe UI', Tahoma, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 84px;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app-container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .brand-date {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .icon-btn {
+      min-width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+
+    .icon-btn:hover {
+      background: var(--surface-soft);
+      border-color: #cbd5e1;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Demo Banner */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warning-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .demo-banner button {
+      background: #d97706;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Summary Strip */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .stat-card.primary {
+      background: linear-gradient(135deg, #0f766e, #0d9488);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .stat-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .stat-card.primary .stat-label {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .stat-value {
+      font-size: 1.15rem;
+      font-weight: 800;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Top Tabs (Desktop/Tablet) & Bottom Nav (Mobile) */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 10px 8px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .view-section {
+      display: none;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    /* Drivers Bar */
+    .drivers-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 8px;
+      scrollbar-width: thin;
+    }
+
+    .driver-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .driver-pill.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .driver-pill-badge {
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .driver-pill.active .driver-pill-badge {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .add-driver-pill {
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #e2e8f0;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .add-driver-pill:hover {
+      background: #cbd5e1;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .driver-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .driver-title-wrap h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .driver-meta {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .driver-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-sm.danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: var(--danger-soft);
+    }
+
+    /* Order Entry Form */
+    .entry-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .entry-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .input-field {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input-field:focus {
+      border-color: var(--primary);
+    }
+
+    .input-note {
+      margin-top: 8px;
+      min-height: 40px;
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .preview-line {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-amount {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      direction: ltr;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip-btn {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      direction: ltr;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Driver Subtotal Strip */
+    .driver-subtotal-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-light);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .driver-subtotal-bar strong {
+      color: var(--primary);
+      font-size: 1.08rem;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    /* Orders List */
+    .orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+      transition: background 0.15s;
+    }
+
+    .order-item.cancelled {
+      background: var(--danger-soft);
+      border-color: #fecaca;
+      opacity: 0.85;
+    }
+
+    .order-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .order-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .order-item.cancelled .order-num {
+      background: #fee2e2;
+      color: var(--danger);
+    }
+
+    .order-info {
+      min-width: 0;
+    }
+
+    .order-amount {
+      font-size: 1.05rem;
+      font-weight: 800;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .order-item.cancelled .order-amount {
+      text-decoration: line-through;
+      color: var(--danger);
+    }
+
+    .cancelled-tag {
+      display: inline-block;
+      margin-right: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      background: var(--danger);
+      color: #fff;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+
+    .order-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .order-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .order-ctrl-btn {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .order-ctrl-btn.cancel-toggle {
+      color: #b45309;
+      border-color: #fde68a;
+      background: var(--warning-soft);
+    }
+
+    .order-ctrl-btn.restore-toggle {
+      color: var(--primary);
+      border-color: var(--primary-light);
+      background: var(--primary-soft);
+    }
+
+    .order-ctrl-btn.del-btn {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+    }
+
+    /* Summary Table View */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-action {
+      flex: 1 1 140px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-action.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-action.success {
+      background: #15803d;
+      color: #fff;
+      border-color: #15803d;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 800;
+      color: #334155;
+      white-space: nowrap;
+    }
+
+    td.num-cell, th.num-cell {
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .details-cell {
+      font-size: 0.83rem;
+      color: #475569;
+      line-height: 1.6;
+      min-width: 150px;
+    }
+
+    .cancelled-note {
+      color: var(--danger);
+      font-size: 0.78rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    tr.total-row td {
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 900;
+      font-size: 0.98rem;
+      border-top: 2px solid var(--primary);
+      border-bottom: none;
+    }
+
+    /* History Cards */
+    .history-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .history-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .history-date {
+      font-weight: 800;
+      font-size: 0.98rem;
+    }
+
+    .history-totals {
+      font-size: 0.85rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .history-details {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .history-details.open {
+      display: block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal h3 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #334155;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .modal-actions button {
+      flex: 1;
+      min-height: 44px;
+      border-radius: 11px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border: none;
+      color: #fff;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 520px) {
+      .stat-value {
+        font-size: 1rem;
+      }
+      .summary-grid {
+        gap: 7px;
+      }
+      .stat-card {
+        padding: 10px 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-1"/>
+            <polygon points="12 15 17 21 7 21 12 15"/>
+          </svg>
+        </div>
+        <div>
+          <h1>دفتر الدلفري</h1>
+          <div class="brand-date" id="todayDateLabel">اليوم</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="icon-btn" id="openSettingsBtn" title="الإعدادات" aria-label="الإعدادات">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Demo Banner -->
+    <div class="demo-banner" id="demoBanner" style="display:none;">
+      <span>هذه بيانات تجريبية للتجربة فقط — يمكنك مسحها والبدء بيومك فوراً.</span>
+      <button type="button" id="clearDemoBtn">البدء بيوم جديد</button>
+    </div>
+
+    <!-- Summary Strip -->
+    <section class="summary-grid" aria-label="ملخص اليوم">
+      <div class="stat-card primary">
+        <div class="stat-label">المجموع الكلي</div>
+        <div class="stat-value" id="grandTotalStat">0</div>
+        <div class="stat-sub">دينار عراقي</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">الطلبات الفعّالة</div>
+        <div class="stat-value" id="totalOrdersStat">0</div>
+        <div class="stat-sub" id="cancelledOrdersStat">ملغي: 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">عدد السائقين</div>
+        <div class="stat-value" id="totalDriversStat">0</div>
+        <div class="stat-sub" id="netSummaryStat">حسب الدفتر</div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="أقسام التطبيق">
+      <button type="button" class="nav-tab active" data-tab="entry">الإدخال السريع</button>
+      <button type="button" class="nav-tab" data-tab="table">الجدول والجرد</button>
+      <button type="button" class="nav-tab" data-tab="history">السجل</button>
+    </nav>
+
+    <!-- VIEW 1: Quick Entry -->
+    <main id="view-entry" class="view-section active">
+      <div class="drivers-bar-wrap" id="driversBar"></div>
+
+      <div id="activeDriverContainer"></div>
+    </main>
+
+    <!-- VIEW 2: Full Ledger Table -->
+    <section id="view-table" class="view-section">
+      <div class="card">
+        <div class="action-bar">
+          <button type="button" class="btn-action primary" id="copySummaryBtn">نسخ الجرد للواتساب</button>
+          <button type="button" class="btn-action success" id="exportCsvBtn">تصدير إكسل (CSV)</button>
+          <button type="button" class="btn-action" id="archiveDayBtn">حفظ وإنهاء اليوم</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr id="summaryTableHead">
+                <th>السائق</th>
+                <th class="num-cell">عدد الطلبات</th>
+                <th>تفاصيل الطلبات (دينار)</th>
+                <th class="num-cell">المجموع (دينار)</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: History Archive -->
+    <section id="view-history" class="view-section">
+      <div id="historyContainer"></div>
+    </section>
+  </div>
+
+  <!-- Add / Edit Driver Modal -->
+  <div class="modal-backdrop" id="driverModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="driverModalTitle">
+      <h3 id="driverModalTitle">إضافة سائق جديد</h3>
+      <div class="form-group">
+        <label for="driverNameInput">اسم السائق</label>
+        <input type="text" id="driverNameInput" class="input-field" placeholder="مثال: أبو علي، سجاد، مرتضى..." />
+      </div>
+      <div class="form-group">
+        <label for="driverTimeInput">وقت المباشرة (اختياري)</label>
+        <input type="text" id="driverTimeInput" class="input-field" placeholder="مثال: 02:30 م" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelDriverModalBtn">إلغاء</button>
+        <button type="button" class="btn-primary" id="saveDriverBtn">حفظ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+      <h3 id="settingsModalTitle">إعدادات دفتر الدلفري</h3>
+      <div class="toggle-row">
+        <div>
+          <div style="font-weight:700;font-size:0.9rem;">الاختصار التلقائي للألف</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);">كتابة 6.5 تتحول تلقائياً إلى 6,500 دينار</div>
+        </div>
+        <input type="checkbox" id="shorthandToggle" />
+      </div>
+      <div class="form-group">
+        <label for="deliveryFeeInput">أجرة التوصيل لكل طلب (دينار — اختياري)</label>
+        <input type="text" inputmode="numeric" id="deliveryFeeInput" class="input-field" placeholder="0 (اتركه صفر إذا لا تريد خصم التوصيل)" />
+        <div style="font-size:0.76rem;color:var(--text-muted);margin-top:4px;">إذا أدخلت مبلغاً مثل 2000 أو 3000 سيحسب التطبيق مجموع التوصيل وصافي المطعم تلقائياً.</div>
+      </div>
+      <div class="modal-actions" style="margin-bottom:12px;">
+        <button type="button" class="btn-secondary" id="closeSettingsBtn">إغلاق</button>
+        <button type="button" class="btn-primary" id="saveSettingsBtn">حفظ الإعدادات</button>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;margin-bottom:12px;">
+        <div style="font-size:0.84rem;font-weight:800;color:#334155;margin-bottom:8px;">النسخ الاحتياطي والاسترجاع (ملف JSON)</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button type="button" class="btn-secondary" id="backupJsonBtn" style="min-height:42px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;">حفظ نسخة احتياطية</button>
+          <button type="button" class="btn-secondary" id="restoreJsonBtn" style="min-height:42px;border-radius:10px;font-weight:800;font-size:0.84rem;cursor:pointer;">استرجاع نسخة</button>
+        </div>
+        <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
+      </div>
+      <button type="button" class="btn-danger" id="resetTodayBtn" style="width:100%;min-height:42px;border-radius:11px;font-weight:800;cursor:pointer;">تصفير حساب اليوم بالكامل</button>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+      <h3 id="confirmModalTitle">تأكيد</h3>
+      <p id="confirmModalMessage" style="margin:0 0 12px;color:var(--text-muted);font-size:0.92rem;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">تراجع</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">تأكيد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'iraq_delivery_ledger_v1';
+
+      const defaultState = () => ({
+        isDemo: true,
+        activeDriverId: 'd1',
+        settings: {
+          shorthandThousands: true,
+          deliveryFeePerOrder: 0
+        },
+        drivers: [
+          {
+            id: 'd1',
+            name: 'أحمد',
+            startTime: '01:00 م',
+            orders: [
+              { id: 'o1', amount: 6500, note: 'الحي العسكري', time: '01:15 م', cancelled: false },
+              { id: 'o2', amount: 13500, note: 'شارع الروان', time: '01:40 م', cancelled: false },
+              { id: 'o3', amount: 8000, note: 'ملغي من الزبون', time: '02:05 م', cancelled: true }
+            ]
+          },
+          {
+            id: 'd2',
+            name: 'سجاد',
+            startTime: '01:30 م',
+            orders: [
+              { id: 'o4', amount: 23000, note: 'حي السلام', time: '01:50 م', cancelled: false },
+              { id: 'o5', amount: 7250, note: '', time: '02:20 م', cancelled: false }
+            ]
+          },
+          {
+            id: 'd3',
+            name: 'مرتضى',
+            startTime: '02:00 م',
+            orders: [
+              { id: 'o6', amount: 11500, note: '', time: '02:25 م', cancelled: false }
+            ]
+          }
+        ],
+        history: []
+      });
+
+      let state = loadState();
+      let editingDriverId = null;
+      let pendingConfirmAction = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return defaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.drivers)) return defaultState();
+          parsed.settings = Object.assign({ shorthandThousands: true, deliveryFeePerOrder: 0 }, parsed.settings || {});
+          parsed.history = Array.isArray(parsed.history) ? parsed.history : [];
+          return parsed;
+        } catch (e) {
+          return defaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Ignore storage quota / sandbox restrictions
+        }
+      }
+
+      function uid(prefix) {
+        return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
+      }
+
+      function formatIQD(num) {
+        const n = Number(num) || 0;
+        return n.toLocaleString('en-US');
+      }
+
+      function normalizeDigits(str) {
+        return String(str || '')
+          .replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+          .replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+          .replace(/[،,]/g, '.')
+          .replace(/\s+/g, '')
+          .replace(/-+$/g, '');
+      }
+
+      function parseIQDInput(raw) {
+        const cleaned = normalizeDigits(raw);
+        if (!cleaned) return null;
+        // Handle numbers like 13.500 (thousands separator with 3 trailing digits)
+        if (/^\d+\.\d{3}$/.test(cleaned)) {
+          const val = parseInt(cleaned.replace('.', ''), 10);
+          return Number.isFinite(val) && val > 0 ? val : null;
+        }
+        const num = parseFloat(cleaned);
+        if (!Number.isFinite(num) || num <= 0) return null;
+        if (state.settings.shorthandThousands && num < 250) {
+          return Math.round(num * 1000);
+        }
+        return Math.round(num);
+      }
+
+      function getCurrentTimeStr() {
+        try {
+          return new Date().toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          const d = new Date();
+          return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+      }
+
+      function getTodayDateStr() {
+        try {
+          return new Date().toLocaleDateString('ar-IQ', {
+            weekday: 'long',
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+          });
+        } catch (e) {
+          return new Date().toISOString().slice(0, 10);
+        }
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove('show');
+        }, 2400);
+      }
+
+      function openConfirm(title, message, onConfirm) {
+        document.getElementById('confirmModalTitle').textContent = title;
+        document.getElementById('confirmModalMessage').textContent = message;
+        pendingConfirmAction = onConfirm;
+        document.getElementById('confirmModal').classList.add('open');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmModal').classList.remove('open');
+        pendingConfirmAction = null;
+      }
+
+      function getDriverStats(driver) {
+        const activeOrders = driver.orders.filter((o) => !o.cancelled);
+        const cancelledOrders = driver.orders.filter((o) => o.cancelled);
+        const sum = activeOrders.reduce((acc, o) => acc + (Number(o.amount) || 0), 0);
+        const feePerOrder = Number(state.settings.deliveryFeePerOrder) || 0;
+        const totalFees = activeOrders.length * feePerOrder;
+        const net = sum - totalFees;
+        return {
+          activeOrders,
+          cancelledOrders,
+          count: activeOrders.length,
+          cancelledCount: cancelledOrders.length,
+          sum,
+          totalFees,
+          net
+        };
+      }
+
+      function getOverallStats() {
+        let totalSum = 0;
+        let totalOrders = 0;
+        let totalCancelled = 0;
+        let totalFees = 0;
+        state.drivers.forEach((d) => {
+          const s = getDriverStats(d);
+          totalSum += s.sum;
+          totalOrders += s.count;
+          totalCancelled += s.cancelledCount;
+          totalFees += s.totalFees;
+        });
+        return {
+          totalSum,
+          totalOrders,
+          totalCancelled,
+          totalFees,
+          totalNet: totalSum - totalFees,
+          driverCount: state.drivers.length
+        };
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderAll() {
+        document.getElementById('todayDateLabel').textContent = getTodayDateStr();
+        document.getElementById('demoBanner').style.display = state.isDemo ? 'flex' : 'none';
+
+        const overall = getOverallStats();
+        document.getElementById('grandTotalStat').textContent = formatIQD(overall.totalSum);
+        document.getElementById('totalOrdersStat').textContent = formatIQD(overall.totalOrders);
+        document.getElementById('cancelledOrdersStat').textContent = 'ملغي: ' + overall.totalCancelled;
+        document.getElementById('totalDriversStat').textContent = overall.driverCount;
+
+        const fee = Number(state.settings.deliveryFeePerOrder) || 0;
+        document.getElementById('netSummaryStat').textContent =
+          fee > 0 ? ('صافي: ' + formatIQD(overall.totalNet)) : 'حسب الدفتر';
+
+        // Ensure valid active driver
+        if (state.drivers.length > 0 && !state.drivers.some((d) => d.id === state.activeDriverId)) {
+          state.activeDriverId = state.drivers[0].id;
+        }
+
+        renderDriversBar();
+        renderActiveDriver();
+        renderSummaryTable();
+        renderHistory();
+      }
+
+      function renderDriversBar() {
+        const bar = document.getElementById('driversBar');
+        let html = '';
+        state.drivers.forEach((driver) => {
+          const stats = getDriverStats(driver);
+          const isActive = driver.id === state.activeDriverId;
+          html += `
+            <button type="button" class="driver-pill ${isActive ? 'active' : ''}" data-select-driver="${escapeHtml(driver.id)}">
+              <span>${escapeHtml(driver.name)}</span>
+              <span class="driver-pill-badge">${formatIQD(stats.sum)}</span>
+            </button>
+          `;
+        });
+        html += `
+          <button type="button" class="add-driver-pill" id="addDriverBtn">+ سائق جديد</button>
+        `;
+        bar.innerHTML = html;
+
+        bar.querySelectorAll('[data-select-driver]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeDriverId = btn.getAttribute('data-select-driver');
+            saveState();
+            renderAll();
+          });
+        });
+
+        const addBtn = document.getElementById('addDriverBtn');
+        if (addBtn) {
+          addBtn.addEventListener('click', () => openDriverModal(null));
+        }
+      }
+
+      function renderActiveDriver() {
+        const container = document.getElementById('activeDriverContainer');
+        if (state.drivers.length === 0) {
+          container.innerHTML = `
+            <div class="card empty-state">
+              <div style="font-size:1.05rem;font-weight:800;color:var(--text);margin-bottom:6px;">لا يوجد سائقون بعد</div>
+              <p style="margin:0 0 14px;">أضف أول سائق دلفري للبدء بتسجيل الطلبات وحسابها تلقائياً.</p>
+              <button type="button" class="btn-primary" id="emptyAddDriverBtn">+ إضافة أول سائق</button>
+            </div>
+          `;
+          document.getElementById('emptyAddDriverBtn').addEventListener('click', () => openDriverModal(null));
+          return;
+        }
+
+        const driver = state.drivers.find((d) => d.id === state.activeDriverId) || state.drivers[0];
+        const stats = getDriverStats(driver);
+        const fee = Number(state.settings.deliveryFeePerOrder) || 0;
+
+        let ordersHtml = '';
+        if (driver.orders.length === 0) {
+          ordersHtml = `<div class="empty-state">لا توجد طلبات مسجلة لـ <strong>${escapeHtml(driver.name)}</strong> بعد. اكتب مبلغ الطلب أعلاه واضغط إضافة.</div>`;
+        } else {
+          // Display newest first or in order? Ledger order (oldest to newest, numbered 1..N) matches notebook!
+          ordersHtml = '<div class="orders-list">' + driver.orders.map((order, idx) => `
+            <div class="order-item ${order.cancelled ? 'cancelled' : ''}">
+              <div class="order-left">
+                <div class="order-num">${idx + 1}</div>
+                <div class="order-info">
+                  <div>
+                    <span class="order-amount">${formatIQD(order.amount)} د.ع</span>
+                    ${order.cancelled ? '<span class="cancelled-tag">ملغي X</span>' : ''}
+                  </div>
+                  <div class="order-meta">${escapeHtml(order.time || '')}${order.note ? ' • ' + escapeHtml(order.note) : ''}</div>
+                </div>
+              </div>
+              <div class="order-controls">
+                <button type="button" class="order-ctrl-btn ${order.cancelled ? 'restore-toggle' : 'cancel-toggle'}" data-toggle-cancel="${escapeHtml(order.id)}" title="${order.cancelled ? 'إرجاع الطلب' : 'تأشير كملغي (X)'}">
+                  ${order.cancelled ? 'إرجاع' : 'ملغي X'}
+                </button>
+                <button type="button" class="order-ctrl-btn del-btn" data-delete-order="${escapeHtml(order.id)}" title="حذف نهائي" aria-label="حذف الطلب">
+                  ✕
+                </button>
+              </div>
+            </div>
+          `).join('') + '</div>';
+        }
+
+        const hintText = state.settings.shorthandThousands
+          ? 'اكتب 6.5 لـ 6,500 أو 23 لـ 23,000 أو المبلغ كاملاً'
+          : 'اكتب المبلغ الكامل بالدينار (مثال: 6500)';
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="driver-header">
+              <div class="driver-title-wrap">
+                <h2>${escapeHtml(driver.name)}</h2>
+                <div class="driver-meta">${driver.startTime ? 'وقت المباشرة: ' + escapeHtml(driver.startTime) : 'سائق دلفري'}</div>
+              </div>
+              <div class="driver-actions">
+                <button type="button" class="btn-sm" id="editDriverBtn">تعديل الاسم</button>
+                <button type="button" class="btn-sm danger" id="deleteDriverBtn">حذف السائق</button>
+              </div>
+            </div>
+
+            <div class="driver-subtotal-bar">
+              <div>
+                <span>الطلبات الفعّالة: <strong>${stats.count}</strong></span>
+                ${stats.cancelledCount > 0 ? `<span style="margin-right:10px;color:var(--danger);font-size:0.84rem;font-weight:700;">(ملغي: ${stats.cancelledCount})</span>` : ''}
+              </div>
+              <div>
+                <span>المجموع: <strong>${formatIQD(stats.sum)} د.ع</strong></span>
+                ${fee > 0 ? `<span style="margin-right:10px;font-size:0.82rem;color:#334155;">| التوصيل: ${formatIQD(stats.totalFees)} | الصافي: ${formatIQD(stats.net)}</span>` : ''}
+              </div>
+            </div>
+
+            <form class="entry-box" id="addOrderForm">
+              <div class="entry-row">
+                <input
+                  type="text"
+                  inputmode="decimal"
+                  id="orderAmountInput"
+                  class="input-field"
+                  placeholder="مبلغ الطلب (مثلاً 6.5 أو 13500)"
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn-primary">+ إضافة</button>
+              </div>
+              <input
+                type="text"
+                id="orderNoteInput"
+                class="input-field input-note"
+                placeholder="ملاحظة أو عنوان مختصر (اختياري)"
+                autocomplete="off"
+              />
+              <div class="preview-line">
+                <span>${hintText}</span>
+                <span class="preview-amount" id="amountPreview" style="display:none;"></span>
+              </div>
+              <div class="quick-chips" aria-label="مبالغ سريعة">
+                <button type="button" class="chip-btn" data-quick="5000">5,000</button>
+                <button type="button" class="chip-btn" data-quick="6500">6,500</button>
+                <button type="button" class="chip-btn" data-quick="8000">8,000</button>
+                <button type="button" class="chip-btn" data-quick="10000">10,000</button>
+                <button type="button" class="chip-btn" data-quick="12000">12,000</button>
+                <button type="button" class="chip-btn" data-quick="15000">15,000</button>
+              </div>
+            </form>
+
+            ${ordersHtml}
+          </div>
+        `;
+
+        // Attach listeners
+        const amountInput = document.getElementById('orderAmountInput');
+        const noteInput = document.getElementById('orderNoteInput');
+        const previewEl = document.getElementById('amountPreview');
+
+        amountInput.addEventListener('input', () => {
+          const parsed = parseIQDInput(amountInput.value);
+          if (parsed) {
+            previewEl.textContent = '= ' + formatIQD(parsed) + ' د.ع';
+            previewEl.style.display = 'inline-block';
+          } else {
+            previewEl.style.display = 'none';
+          }
+        });
+
+        document.getElementById('addOrderForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const parsed = parseIQDInput(amountInput.value);
+          if (!parsed) {
+            showToast('يرجى إدخال مبلغ صحيح للطلب');
+            amountInput.focus();
+            return;
+          }
+          state.isDemo = false;
+          driver.orders.push({
+            id: uid('ord'),
+            amount: parsed,
+            note: noteInput.value.trim(),
+            time: getCurrentTimeStr(),
+            cancelled: false
+          });
+          saveState();
+          renderAll();
+          showToast('تمت إضافة ' + formatIQD(parsed) + ' دينار لـ ' + driver.name);
+          const nextInput = document.getElementById('orderAmountInput');
+          if (nextInput) nextInput.focus();
+        });
+
+        container.querySelectorAll('[data-quick]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = parseInt(btn.getAttribute('data-quick'), 10);
+            state.isDemo = false;
+            driver.orders.push({
+              id: uid('ord'),
+              amount: val,
+              note: noteInput.value.trim(),
+              time: getCurrentTimeStr(),
+              cancelled: false
+            });
+            saveState();
+            renderAll();
+            showToast('تمت إضافة ' + formatIQD(val) + ' دينار');
+          });
+        });
+
+        document.getElementById('editDriverBtn').addEventListener('click', () => openDriverModal(driver));
+        document.getElementById('deleteDriverBtn').addEventListener('click', () => {
+          openConfirm(
+            'حذف السائق',
+            'هل أنت متأكد من حذف "' + driver.name + '" مع جميع طلباته اليوم؟',
+            () => {
+              state.isDemo = false;
+              state.drivers = state.drivers.filter((d) => d.id !== driver.id);
+              state.activeDriverId = state.drivers.length ? state.drivers[0].id : null;
+              saveState();
+              renderAll();
+              showToast('تم حذف السائق');
+            }
+          );
+        });
+
+        container.querySelectorAll('[data-toggle-cancel]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-toggle-cancel');
+            const order = driver.orders.find((o) => o.id === oid);
+            if (!order) return;
+            state.isDemo = false;
+            order.cancelled = !order.cancelled;
+            saveState();
+            renderAll();
+            showToast(order.cancelled ? 'تم تأشير الطلب كملغي واستبعاده من المجموع' : 'تمت إعادة تفعيل الطلب');
+          });
+        });
+
+        container.querySelectorAll('[data-delete-order]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-delete-order');
+            state.isDemo = false;
+            driver.orders = driver.orders.filter((o) => o.id !== oid);
+            saveState();
+            renderAll();
+            showToast('تم حذف الطلب');
+          });
+        });
+      }
+
+      function renderSummaryTable() {
+        const fee = Number(state.settings.deliveryFeePerOrder) || 0;
+        const theadRow = document.getElementById('summaryTableHead');
+        const tbody = document.getElementById('summaryTableBody');
+
+        theadRow.innerHTML = `
+          <th>السائق</th>
+          <th class="num-cell">عدد الطلبات</th>
+          <th>تفاصيل الطلبات (دينار)</th>
+          <th class="num-cell">المجموع (دينار)</th>
+          ${fee > 0 ? '<th class="num-cell">أجرة التوصيل</th><th class="num-cell">صافي المطعم</th>' : ''}
+        `;
+
+        if (state.drivers.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="${fee > 0 ? 6 : 4}" class="empty-state">لا توجد بيانات لعرضها بعد.</td></tr>`;
+          return;
+        }
+
+        const overall = getOverallStats();
+        let rowsHtml = state.drivers.map((driver) => {
+          const stats = getDriverStats(driver);
+          const detailsStr = stats.activeOrders.length
+            ? stats.activeOrders.map((o) => formatIQD(o.amount)).join(' + ')
+            : '—';
+          const cancelStr = stats.cancelledCount > 0
+            ? `<span class="cancelled-note">(تم استبعاد ${stats.cancelledCount} طلب ملغي)</span>`
+            : '';
+
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(driver.name)}</strong>
+                ${driver.startTime ? `<div style="font-size:0.74rem;color:var(--text-muted);">${escapeHtml(driver.startTime)}</div>` : ''}
+              </td>
+              <td class="num-cell">${stats.count}</td>
+              <td class="details-cell"><span dir="ltr">${detailsStr}</span>${cancelStr}</td>
+              <td class="num-cell"><strong dir="ltr">${formatIQD(stats.sum)}</strong></td>
+              ${fee > 0 ? `<td class="num-cell" dir="ltr">${formatIQD(stats.totalFees)}</td><td class="num-cell"><strong dir="ltr">${formatIQD(stats.net)}</strong></td>` : ''}
+            </tr>
+          `;
+        }).join('');
+
+        rowsHtml += `
+          <tr class="total-row">
+            <td>المجموع الكلي</td>
+            <td class="num-cell">${overall.totalOrders}</td>
+            <td>${overall.totalCancelled > 0 ? 'ملغي: ' + overall.totalCancelled : ''}</td>
+            <td class="num-cell" dir="ltr">${formatIQD(overall.totalSum)}</td>
+            ${fee > 0 ? `<td class="num-cell" dir="ltr">${formatIQD(overall.totalFees)}</td><td class="num-cell" dir="ltr">${formatIQD(overall.totalNet)}</td>` : ''}
+          </tr>
+        `;
+
+        tbody.innerHTML = rowsHtml;
+      }
+
+      function renderHistory() {
+        const container = document.getElementById('historyContainer');
+        if (!state.history.length) {
+          container.innerHTML = `
+            <div class="card empty-state">
+              <div style="font-size:1.05rem;font-weight:800;color:var(--text);margin-bottom:6px;">السجل فارغ حالياً</div>
+              <p style="margin:0;">عند الانتهاء من حساب اليوم، اضغط على <strong>"حفظ وإنهاء اليوم"</strong> من تبويب الجدول والجرد لحفظه هنا والبدء بيوم جديد.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = state.history.map((item) => {
+          const rows = item.drivers.map((d) => `
+            <tr>
+              <td><strong>${escapeHtml(d.name)}</strong></td>
+              <td class="num-cell">${d.count}</td>
+              <td class="details-cell"><span dir="ltr">${escapeHtml(d.details || '—')}</span></td>
+              <td class="num-cell"><strong dir="ltr">${formatIQD(d.sum)}</strong></td>
+            </tr>
+          `).join('');
+
+          return `
+            <div class="history-card">
+              <div class="history-head">
+                <div>
+                  <div class="history-date">${escapeHtml(item.dateLabel)}</div>
+                  <div style="font-size:0.8rem;color:var(--text-muted);">الطلبات: ${item.totalOrders} • السائقون: ${item.drivers.length}</div>
+                </div>
+                <div style="text-align:left;">
+                  <div class="history-totals" dir="ltr">${formatIQD(item.totalSum)} د.ع</div>
+                  <div style="display:flex;gap:6px;margin-top:6px;">
+                    <button type="button" class="btn-sm" data-toggle-history="${escapeHtml(item.id)}">التفاصيل</button>
+                    <button type="button" class="btn-sm danger" data-delete-history="${escapeHtml(item.id)}">حذف</button>
+                  </div>
+                </div>
+              </div>
+              <div class="history-details" id="hist_${escapeHtml(item.id)}">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>السائق</th>
+                        <th class="num-cell">الطلبات</th>
+                        <th>التفاصيل</th>
+                        <th class="num-cell">المجموع</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      ${rows}
+                      <tr class="total-row">
+                        <td>المجموع الكلي</td>
+                        <td class="num-cell">${item.totalOrders}</td>
+                        <td></td>
+                        <td class="num-cell" dir="ltr">${formatIQD(item.totalSum)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('[data-toggle-history]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-toggle-history');
+            const box = document.getElementById('hist_' + id);
+            if (box) box.classList.toggle('open');
+          });
+        });
+
+        container.querySelectorAll('[data-delete-history]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-delete-history');
+            openConfirm('حذف من السجل', 'هل تريد حذف هذا اليوم من السجل نهائياً؟', () => {
+              state.history = state.history.filter((h) => h.id !== id);
+              saveState();
+              renderHistory();
+              showToast('تم الحذف من السجل');
+            });
+          });
+        });
+      }
+
+      // Driver Modal
+      function openDriverModal(driver) {
+        editingDriverId = driver ? driver.id : null;
+        document.getElementById('driverModalTitle').textContent = driver ? 'تعديل بيانات السائق' : 'إضافة سائق جديد';
+        document.getElementById('driverNameInput').value = driver ? driver.name : '';
+        document.getElementById('driverTimeInput').value = driver ? (driver.startTime || '') : getCurrentTimeStr();
+        document.getElementById('driverModal').classList.add('open');
+        setTimeout(() => document.getElementById('driverNameInput').focus(), 60);
+      }
+
+      function closeDriverModal() {
+        document.getElementById('driverModal').classList.remove('open');
+        editingDriverId = null;
+      }
+
+      document.getElementById('cancelDriverModalBtn').addEventListener('click', closeDriverModal);
+      document.getElementById('saveDriverBtn').addEventListener('click', () => {
+        const name = document.getElementById('driverNameInput').value.trim();
+        const startTime = document.getElementById('driverTimeInput').value.trim();
+        if (!name) {
+          showToast('يرجى كتابة اسم السائق');
+          return;
+        }
+        state.isDemo = false;
+        if (editingDriverId) {
+          const driver = state.drivers.find((d) => d.id === editingDriverId);
+          if (driver) {
+            driver.name = name;
+            driver.startTime = startTime;
+          }
+          showToast('تم تحديث بيانات السائق');
+        } else {
+          const newDriver = { id: uid('drv'), name, startTime, orders: [] };
+          state.drivers.push(newDriver);
+          state.activeDriverId = newDriver.id;
+          showToast('تمت إضافة السائق ' + name);
+        }
+        saveState();
+        closeDriverModal();
+        renderAll();
+      });
+
+      // Settings Modal
+      document.getElementById('openSettingsBtn').addEventListener('click', () => {
+        document.getElementById('shorthandToggle').checked = !!state.settings.shorthandThousands;
+        document.getElementById('deliveryFeeInput').value = state.settings.deliveryFeePerOrder || '';
+        document.getElementById('settingsModal').classList.add('open');
+      });
+
+      document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('open');
+      });
+
+      document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+        state.settings.shorthandThousands = document.getElementById('shorthandToggle').checked;
+        const rawFee = normalizeDigits(document.getElementById('deliveryFeeInput').value);
+        const parsedFee = rawFee ? Math.max(0, Math.round(parseFloat(rawFee) || 0)) : 0;
+        state.settings.deliveryFeePerOrder = parsedFee;
+        saveState();
+        document.getElementById('settingsModal').classList.remove('open');
+        renderAll();
+        showToast('تم حفظ الإعدادات');
+      });
+
+      document.getElementById('resetTodayBtn').addEventListener('click', () => {
+        document.getElementById('settingsModal').classList.remove('open');
+        openConfirm(
+          'تصفير حساب اليوم',
+          'سيتم مسح جميع طلبات اليوم (مع الإبقاء على أسماء السائقين فارغة جاهزة ليوم جديد). هل تريد المتابعة؟',
+          () => {
+            state.isDemo = false;
+            state.drivers = state.drivers.map((d) => ({
+              id: d.id,
+              name: d.name,
+              startTime: getCurrentTimeStr(),
+              orders: []
+            }));
+            saveState();
+            renderAll();
+            showToast('تم تصفير طلبات اليوم');
+          }
+        );
+      });
+
+      // Backup & Restore JSON
+      document.getElementById('backupJsonBtn').addEventListener('click', () => {
+        try {
+          const payload = JSON.stringify({
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            data: state
+          }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'delivery-ledger-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('تم حفظ النسخة الاحتياطية بنجاح');
+        } catch (e) {
+          showToast('تعذر إنشاء النسخة الاحتياطية');
+        }
+      });
+
+      const restoreFileInput = document.getElementById('restoreFileInput');
+      document.getElementById('restoreJsonBtn').addEventListener('click', () => {
+        restoreFileInput.value = '';
+        restoreFileInput.click();
+      });
+
+      restoreFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || ''));
+            const candidate = parsed && parsed.data && Array.isArray(parsed.data.drivers)
+              ? parsed.data
+              : (parsed && Array.isArray(parsed.drivers) ? parsed : null);
+            if (!candidate) {
+              showToast('ملف النسخة الاحتياطية غير صالح');
+              return;
+            }
+            document.getElementById('settingsModal').classList.remove('open');
+            openConfirm(
+              'استرجاع نسخة احتياطية',
+              'سيتم استبدال بيانات اليوم والسجل الحالي بالبيانات الموجودة في ملف النسخة الاحتياطية. هل تريد المتابعة؟',
+              () => {
+                state = {
+                  isDemo: false,
+                  activeDriverId: candidate.activeDriverId || (candidate.drivers[0] ? candidate.drivers[0].id : null),
+                  settings: Object.assign({ shorthandThousands: true, deliveryFeePerOrder: 0 }, candidate.settings || {}),
+                  drivers: candidate.drivers,
+                  history: Array.isArray(candidate.history) ? candidate.history : []
+                };
+                saveState();
+                renderAll();
+                showToast('تم استرجاع النسخة الاحتياطية بنجاح');
+              }
+            );
+          } catch (err) {
+            showToast('تعذر قراءة الملف — تأكد أنه ملف نسخة احتياطية صحيح');
+          }
+        };
+        reader.readAsText(file, 'utf-8');
+      });
+
+      // Clear Demo Data
+      document.getElementById('clearDemoBtn').addEventListener('click', () => {
+        state.isDemo = false;
+        state.drivers = [];
+        state.activeDriverId = null;
+        saveState();
+        renderAll();
+        showToast('تم مسح البيانات التجريبية — أضف أول سائق الآن');
+        openDriverModal(null);
+      });
+
+      // Confirm Modal handlers
+      document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        const fn = pendingConfirmAction;
+        closeConfirm();
+        if (typeof fn === 'function') fn();
+      });
+
+      // Navigation Tabs
+      document.querySelectorAll('.nav-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          document.querySelectorAll('.nav-tab').forEach((t) => t.classList.remove('active'));
+          document.querySelectorAll('.view-section').forEach((v) => v.classList.remove('active'));
+          tab.classList.add('active');
+          const section = document.getElementById('view-' + target);
+          if (section) section.classList.add('active');
+        });
+      });
+
+      // Copy WhatsApp Summary
+      document.getElementById('copySummaryBtn').addEventListener('click', () => {
+        const overall = getOverallStats();
+        const fee = Number(state.settings.deliveryFeePerOrder) || 0;
+        let lines = ['جرد الدلفري — ' + getTodayDateStr(), ''];
+
+        state.drivers.forEach((driver) => {
+          const s = getDriverStats(driver);
+          const details = s.activeOrders.length
+            ? s.activeOrders.map((o) => formatIQD(o.amount)).join(' + ')
+            : 'لا توجد طلبات';
+          lines.push(`• ${driver.name} (${s.count} طلب): ${formatIQD(s.sum)} د.ع`);
+          lines.push(`  التفاصيل: ${details}`);
+          if (s.cancelledCount > 0) {
+            lines.push(`  (ملغي: ${s.cancelledCount})`);
+          }
+          if (fee > 0) {
+            lines.push(`  التوصيل: ${formatIQD(s.totalFees)} | الصافي: ${formatIQD(s.net)} د.ع`);
+          }
+        });
+
+        lines.push('');
+        lines.push(`المجموع الكلي: ${formatIQD(overall.totalSum)} د.ع (${overall.totalOrders} طلب)`);
+        if (fee > 0) {
+          lines.push(`مجموع التوصيل: ${formatIQD(overall.totalFees)} د.ع`);
+          lines.push(`صافي المطعم: ${formatIQD(overall.totalNet)} د.ع`);
+        }
+
+        const text = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast('تم نسخ الجرد بنجاح — جاهز للصق في الواتساب'),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('تم نسخ الجرد بنجاح');
+        } catch (e) {
+          showToast('تعذر النسخ التلقائي');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // Export CSV (Excel / Google Sheets compatible with UTF-8 BOM)
+      document.getElementById('exportCsvBtn').addEventListener('click', () => {
+        const fee = Number(state.settings.deliveryFeePerOrder) || 0;
+        const headers = ['السائق', 'عدد الطلبات', 'تفاصيل الطلبات (دينار)', 'المجموع (دينار)'];
+        if (fee > 0) {
+          headers.push('أجرة التوصيل (دينار)', 'صافي المطعم (دينار)');
+        }
+
+        const csvEscape = (v) => '"' + String(v).replace(/"/g, '""') + '"';
+        const rows = [headers.map(csvEscape).join(',')];
+
+        state.drivers.forEach((driver) => {
+          const s = getDriverStats(driver);
+          const details = s.activeOrders.map((o) => formatIQD(o.amount)).join(' + ');
+          const row = [driver.name, s.count, details || '0', s.sum];
+          if (fee > 0) row.push(s.totalFees, s.net);
+          rows.push(row.map(csvEscape).join(','));
+        });
+
+        const overall = getOverallStats();
+        const totalRow = ['المجموع الكلي', overall.totalOrders, '', overall.totalSum];
+        if (fee > 0) totalRow.push(overall.totalFees, overall.totalNet);
+        rows.push(totalRow.map(csvEscape).join(','));
+
+        const csvContent = '\uFEFF' + rows.join('\r\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'delivery-ledger-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('تم تحميل ملف إكسل (CSV)');
+      });
+
+      // Archive Day
+      document.getElementById('archiveDayBtn').addEventListener('click', () => {
+        const overall = getOverallStats();
+        if (overall.totalOrders === 0) {
+          showToast('لا توجد طلبات لحفظها اليوم');
+          return;
+        }
+        openConfirm(
+          'حفظ وإنهاء اليوم',
+          'سيتم حفظ جرد اليوم في تبويب "السجل" وتصفير طلبات السائقين للبدء بيوم جديد. هل تريد المتابعة؟',
+          () => {
+            const snapshot = {
+              id: uid('hist'),
+              dateLabel: getTodayDateStr() + ' — ' + getCurrentTimeStr(),
+              totalOrders: overall.totalOrders,
+              totalSum: overall.totalSum,
+              drivers: state.drivers.map((d) => {
+                const s = getDriverStats(d);
+                return {
+                  name: d.name,
+                  count: s.count,
+                  details: s.activeOrders.map((o) => formatIQD(o.amount)).join(' + '),
+                  sum: s.sum
+                };
+              })
+            };
+            state.isDemo = false;
+            state.history.unshift(snapshot);
+            state.drivers = state.drivers.map((d) => ({
+              id: d.id,
+              name: d.name,
+              startTime: getCurrentTimeStr(),
+              orders: []
+            }));
+            saveState();
+            renderAll();
+            showToast('تم حفظ اليوم في السجل بنجاح');
+          }
+        );
+      });
+
+      // Close modals on backdrop click
+      ['driverModal', 'settingsModal', 'confirmModal'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('click', (e) => {
+          if (e.target === el) el.classList.remove('open');
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
